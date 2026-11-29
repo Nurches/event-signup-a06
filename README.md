@@ -1,6 +1,6 @@
 # Software Engineering — Assignment #06
 
-**Student:** Nurassyl Turarbek (ID 24B032077)
+**Student:** Nurassyl Turarbek (ID 24B032077), group: Wednesday 08:00–11:00
 **Application:** Student Event Organizer. The feature is **event sign-up**: a student registers for an event that has a seat limit.
 **Data:** all data is fictional (`example.edu` addresses). There are no real people, credentials or payments.
 

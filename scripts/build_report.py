@@ -87,7 +87,7 @@ H.append(f"""<div class="title"><h1>Software Engineering<br>Assignment #06</h1>
 <table class="meta">
 <tr><td>Student</td><td>Nurassyl Turarbek</td></tr>
 <tr><td>Student ID</td><td>24B032077</td></tr>
-<tr><td>Group</td><td>{ph(GROUP, 'GROUP')}</td></tr>
+<tr><td>Group (class time)</td><td>{ph(GROUP, 'GROUP')}</td></tr>
 <tr><td>Assignment</td><td>#06</td></tr>
 <tr><td>Chosen application</td><td>Student Event Organizer: <i>event sign-up</i> feature</td></tr>
 <tr><td>AI assistant</td><td>Claude (Anthropic), model Claude Opus 5.5, used through claude.ai</td></tr>
