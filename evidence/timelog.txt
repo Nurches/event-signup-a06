@@ -5,3 +5,9 @@ impl_code_end 1795950448
 test_code_unit_start 1795950448
 test_code_unit_end 1795950455
 debug_note: npm test path glob fix (~1 min)
+impl_lowcode_start 1795950467
+impl_lowcode_end 1795950586
+test_shared_start 1795950822
+test_shared_end 1795950838
+debug_harness_start 1795950845 cause: node-red renames process title so pkill pattern 'node-red -u' missed it; state leaked between cases
+debug_harness_end 1795950866

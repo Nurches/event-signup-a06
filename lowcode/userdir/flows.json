@@ -1,0 +1,832 @@
+[
+  {
+    "id": "tab_signup",
+    "type": "tab",
+    "label": "Event sign-up (A06 low-code)",
+    "disabled": false,
+    "info": "Assignment #06 low-code implementation. Same contract as code-based version. Fictional data only."
+  },
+  {
+    "id": "inj_load",
+    "type": "inject",
+    "z": "tab_signup",
+    "x": 140,
+    "y": 60,
+    "wires": [
+      [
+        "chg_load"
+      ]
+    ],
+    "name": "On start: load sample data",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.1",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date"
+  },
+  {
+    "id": "chg_load",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 420,
+    "y": 60,
+    "wires": [
+      [
+        "chg_pub_dash"
+      ]
+    ],
+    "name": "Set global.events (fictional)",
+    "rules": [
+      {
+        "t": "set",
+        "p": "events",
+        "pt": "global",
+        "to": "[{\"id\": \"EV-01\", \"title\": \"Intro to Git Workshop\", \"capacity\": 3, \"status\": \"open\", \"registrations\": [{\"id\": \"EV-01-001\", \"name\": \"Aigerim Nurlan\", \"email\": \"aigerim@example.edu\"}]}, {\"id\": \"EV-02\", \"title\": \"Campus Hackathon Briefing\", \"capacity\": 2, \"status\": \"open\", \"registrations\": [{\"id\": \"EV-02-001\", \"name\": \"Daniyar Serik\", \"email\": \"daniyar@example.edu\"}, {\"id\": \"EV-02-002\", \"name\": \"Madina Abay\", \"email\": \"madina@example.edu\"}]}, {\"id\": \"EV-03\", \"title\": \"Robotics Club Demo\", \"capacity\": 10, \"status\": \"closed\", \"registrations\": []}]",
+        "tot": "json"
+      }
+    ]
+  },
+  {
+    "id": "http_ev",
+    "type": "http in",
+    "z": "tab_signup",
+    "x": 130,
+    "y": 140,
+    "wires": [
+      [
+        "chg_pub_http"
+      ]
+    ],
+    "name": "GET /api/events",
+    "url": "/api/events",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": ""
+  },
+  {
+    "id": "chg_pub_http",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 420,
+    "y": 140,
+    "wires": [
+      [
+        "resp_ev"
+      ]
+    ],
+    "name": "Public view (no e-mails)",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ok\": true, \"events\": [$globalContext(\"events\").{\"id\": id, \"title\": title, \"capacity\": capacity, \"status\": status, \"seatsLeft\": capacity - $count(registrations)}]}",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "resp_ev",
+    "type": "http response",
+    "z": "tab_signup",
+    "x": 680,
+    "y": 140,
+    "wires": [],
+    "name": "",
+    "statusCode": "",
+    "headers": {}
+  },
+  {
+    "id": "http_reg",
+    "type": "http in",
+    "z": "tab_signup",
+    "x": 140,
+    "y": 220,
+    "wires": [
+      [
+        "lc_http"
+      ]
+    ],
+    "name": "POST /api/register",
+    "url": "/api/register",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": ""
+  },
+  {
+    "id": "lc_http",
+    "type": "link call",
+    "z": "tab_signup",
+    "x": 400,
+    "y": 220,
+    "wires": [
+      [
+        "resp_reg"
+      ]
+    ],
+    "name": "call Register rules",
+    "links": [
+      "lin"
+    ],
+    "linkType": "static",
+    "timeout": "30"
+  },
+  {
+    "id": "resp_reg",
+    "type": "http response",
+    "z": "tab_signup",
+    "x": 640,
+    "y": 220,
+    "wires": [],
+    "name": "",
+    "statusCode": "",
+    "headers": {}
+  },
+  {
+    "id": "ui_form",
+    "type": "ui-form",
+    "z": "tab_signup",
+    "x": 150,
+    "y": 300,
+    "wires": [
+      [
+        "lc_ui"
+      ]
+    ],
+    "name": "Sign-up form",
+    "group": "ui_group",
+    "label": "",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "options": [
+      {
+        "label": "Event ID (EV-01, EV-02, EV-03)",
+        "key": "eventId",
+        "type": "text",
+        "required": false,
+        "rows": null
+      },
+      {
+        "label": "Full name",
+        "key": "name",
+        "type": "text",
+        "required": false,
+        "rows": null
+      },
+      {
+        "label": "E-mail",
+        "key": "email",
+        "type": "text",
+        "required": false,
+        "rows": null
+      }
+    ],
+    "formValue": {
+      "eventId": "",
+      "name": "",
+      "email": ""
+    },
+    "payload": "",
+    "submit": "Register",
+    "cancel": "Clear",
+    "resetOnSubmit": false,
+    "topic": "topic",
+    "topicType": "msg",
+    "splitLayout": "",
+    "className": ""
+  },
+  {
+    "id": "lc_ui",
+    "type": "link call",
+    "z": "tab_signup",
+    "x": 400,
+    "y": 300,
+    "wires": [
+      [
+        "chg_ui_text",
+        "chg_pub_dash"
+      ]
+    ],
+    "name": "call Register rules",
+    "links": [
+      "lin"
+    ],
+    "linkType": "static",
+    "timeout": "30"
+  },
+  {
+    "id": "chg_ui_text",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 660,
+    "y": 300,
+    "wires": [
+      [
+        "ui_text"
+      ]
+    ],
+    "name": "Format message",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload.message & (payload.ok ? \" Registration ID: \" & payload.registrationId & \". Seats left: \" & $string(payload.seatsLeft) & \".\" : \"\")",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "ui_text",
+    "type": "ui-text",
+    "z": "tab_signup",
+    "x": 900,
+    "y": 300,
+    "wires": [],
+    "name": "Result",
+    "group": "ui_group",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "label": "Result:",
+    "format": "{{msg.payload}}",
+    "layout": "col-center",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "wrapText": true,
+    "className": ""
+  },
+  {
+    "id": "chg_pub_dash",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 660,
+    "y": 360,
+    "wires": [
+      [
+        "ui_table"
+      ]
+    ],
+    "name": "Public view for table",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "[$globalContext(\"events\").{\"id\": id, \"title\": title, \"capacity\": capacity, \"status\": status, \"seatsLeft\": capacity - $count(registrations)}]",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "ui_table",
+    "type": "ui-table",
+    "z": "tab_signup",
+    "x": 900,
+    "y": 360,
+    "wires": [],
+    "name": "Events",
+    "group": "ui_group",
+    "label": "Events",
+    "order": 3,
+    "width": 0,
+    "height": 0,
+    "maxrows": 0,
+    "passthru": false,
+    "autocols": true,
+    "showSearch": false,
+    "deselect": true,
+    "selectionType": "none",
+    "columns": [],
+    "mobileBreakpoint": "sm",
+    "mobileBreakpointType": "defaults",
+    "action": "replace",
+    "className": ""
+  },
+  {
+    "id": "lin",
+    "type": "link in",
+    "z": "tab_signup",
+    "x": 120,
+    "y": 460,
+    "wires": [
+      [
+        "chg_norm"
+      ]
+    ],
+    "name": "Register rules",
+    "links": []
+  },
+  {
+    "id": "chg_norm",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 320,
+    "y": 460,
+    "wires": [
+      [
+        "sw_valid"
+      ]
+    ],
+    "name": "Normalize input (trim, case)",
+    "rules": [
+      {
+        "t": "set",
+        "p": "input",
+        "pt": "msg",
+        "to": "(\n  $p := payload;\n  $obj := $type($p) = \"object\";\n  $ok := $obj and $type($p.eventId) = \"string\" and $type($p.name) = \"string\" and $type($p.email) = \"string\";\n  {\n    \"valid\": $ok,\n    \"eventId\": $ok ? $uppercase($trim($p.eventId)) : \"\",\n    \"name\": $ok ? $trim($p.name) : \"\",\n    \"email\": $ok ? $lowercase($trim($p.email)) : \"\"\n  }\n)",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "sw_valid",
+    "type": "switch",
+    "z": "tab_signup",
+    "x": 540,
+    "y": 460,
+    "wires": [
+      [
+        "f_input"
+      ],
+      [
+        "f_evid"
+      ],
+      [
+        "f_name"
+      ],
+      [
+        "f_email"
+      ],
+      [
+        "chg_lookup"
+      ]
+    ],
+    "name": "Validate input",
+    "property": "input",
+    "propertyType": "msg",
+    "checkall": "false",
+    "outputs": 5,
+    "repair": false,
+    "rules": [
+      {
+        "t": "jsonata_exp",
+        "v": "$not(input.valid)",
+        "vt": "jsonata"
+      },
+      {
+        "t": "jsonata_exp",
+        "v": "$not($contains(input.eventId, /^EV-[0-9]{2}$/))",
+        "vt": "jsonata"
+      },
+      {
+        "t": "jsonata_exp",
+        "v": "$length(input.name) < 2 or $length(input.name) > 50 or $not($contains(input.name, /^[A-Za-zÀ-ɏЀ-ӿ][A-Za-zÀ-ɏЀ-ӿ '.-]*$/))",
+        "vt": "jsonata"
+      },
+      {
+        "t": "jsonata_exp",
+        "v": "$length(input.email) > 100 or $not($contains(input.email, /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/))",
+        "vt": "jsonata"
+      },
+      {
+        "t": "else"
+      }
+    ]
+  },
+  {
+    "id": "f_input",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 1050,
+    "y": 400,
+    "wires": [
+      [
+        "lout"
+      ]
+    ],
+    "name": "INVALID_INPUT",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ok\": false, \"code\": \"INVALID_INPUT\", \"message\": \"Fields eventId, name and email are required and must be text.\"}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "statusCode",
+        "pt": "msg",
+        "to": "400",
+        "tot": "num"
+      }
+    ]
+  },
+  {
+    "id": "f_evid",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 1050,
+    "y": 440,
+    "wires": [
+      [
+        "lout"
+      ]
+    ],
+    "name": "INVALID_INPUT",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ok\": false, \"code\": \"INVALID_INPUT\", \"message\": \"Event ID must look like EV-01.\"}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "statusCode",
+        "pt": "msg",
+        "to": "400",
+        "tot": "num"
+      }
+    ]
+  },
+  {
+    "id": "f_name",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 1050,
+    "y": 480,
+    "wires": [
+      [
+        "lout"
+      ]
+    ],
+    "name": "INVALID_NAME",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ok\": false, \"code\": \"INVALID_NAME\", \"message\": \"Name must be 2-50 characters and contain only letters, spaces, hyphens, apostrophes or dots.\"}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "statusCode",
+        "pt": "msg",
+        "to": "400",
+        "tot": "num"
+      }
+    ]
+  },
+  {
+    "id": "f_email",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 1050,
+    "y": 520,
+    "wires": [
+      [
+        "lout"
+      ]
+    ],
+    "name": "INVALID_EMAIL",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ok\": false, \"code\": \"INVALID_EMAIL\", \"message\": \"Please enter a valid e-mail address, for example name@example.edu.\"}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "statusCode",
+        "pt": "msg",
+        "to": "400",
+        "tot": "num"
+      }
+    ]
+  },
+  {
+    "id": "chg_lookup",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 560,
+    "y": 600,
+    "wires": [
+      [
+        "sw_rules"
+      ]
+    ],
+    "name": "Look up event",
+    "rules": [
+      {
+        "t": "set",
+        "p": "event",
+        "pt": "msg",
+        "to": "$globalContext(\"events\")[id = $$.input.eventId]",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "sw_rules",
+    "type": "switch",
+    "z": "tab_signup",
+    "x": 780,
+    "y": 600,
+    "wires": [
+      [
+        "f_nf"
+      ],
+      [
+        "f_closed"
+      ],
+      [
+        "f_dup"
+      ],
+      [
+        "f_full"
+      ],
+      [
+        "chg_save"
+      ]
+    ],
+    "name": "Business rules",
+    "property": "event",
+    "propertyType": "msg",
+    "checkall": "false",
+    "outputs": 5,
+    "repair": false,
+    "rules": [
+      {
+        "t": "jsonata_exp",
+        "v": "$not($exists(event))",
+        "vt": "jsonata"
+      },
+      {
+        "t": "jsonata_exp",
+        "v": "event.status != \"open\"",
+        "vt": "jsonata"
+      },
+      {
+        "t": "jsonata_exp",
+        "v": "input.email in event.registrations.email",
+        "vt": "jsonata"
+      },
+      {
+        "t": "jsonata_exp",
+        "v": "$count(event.registrations) >= event.capacity",
+        "vt": "jsonata"
+      },
+      {
+        "t": "else"
+      }
+    ]
+  },
+  {
+    "id": "f_nf",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 1050,
+    "y": 580,
+    "wires": [
+      [
+        "lout"
+      ]
+    ],
+    "name": "EVENT_NOT_FOUND",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ok\": false, \"code\": \"EVENT_NOT_FOUND\", \"message\": \"Event \" & input.eventId & \" does not exist.\"}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "statusCode",
+        "pt": "msg",
+        "to": "404",
+        "tot": "num"
+      }
+    ]
+  },
+  {
+    "id": "f_closed",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 1050,
+    "y": 620,
+    "wires": [
+      [
+        "lout"
+      ]
+    ],
+    "name": "EVENT_CLOSED",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ok\": false, \"code\": \"EVENT_CLOSED\", \"message\": \"Registration for this event is closed.\"}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "statusCode",
+        "pt": "msg",
+        "to": "409",
+        "tot": "num"
+      }
+    ]
+  },
+  {
+    "id": "f_dup",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 1050,
+    "y": 660,
+    "wires": [
+      [
+        "lout"
+      ]
+    ],
+    "name": "ALREADY_REGISTERED",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ok\": false, \"code\": \"ALREADY_REGISTERED\", \"message\": \"This e-mail is already registered for this event.\", \"seatsLeft\": event.capacity - $count(event.registrations)}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "statusCode",
+        "pt": "msg",
+        "to": "409",
+        "tot": "num"
+      }
+    ]
+  },
+  {
+    "id": "f_full",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 1050,
+    "y": 700,
+    "wires": [
+      [
+        "lout"
+      ]
+    ],
+    "name": "EVENT_FULL",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ok\": false, \"code\": \"EVENT_FULL\", \"message\": \"Sorry, this event is full.\", \"seatsLeft\": 0}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "statusCode",
+        "pt": "msg",
+        "to": "409",
+        "tot": "num"
+      }
+    ]
+  },
+  {
+    "id": "chg_save",
+    "type": "change",
+    "z": "tab_signup",
+    "x": 1050,
+    "y": 760,
+    "wires": [
+      [
+        "lout"
+      ]
+    ],
+    "name": "Save registration",
+    "rules": [
+      {
+        "t": "set",
+        "p": "registrationId",
+        "pt": "msg",
+        "to": "input.eventId & \"-\" & $pad($string($count(event.registrations) + 1), -3, \"0\")",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "events",
+        "pt": "global",
+        "to": "$globalContext(\"events\") ~> | $[id = $$.input.eventId] | {\"registrations\": $append(registrations, {\"id\": $$.registrationId, \"name\": $$.input.name, \"email\": $$.input.email})} |",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ok\": true, \"code\": \"REGISTERED\", \"message\": \"Registered for \" & event.title & \".\", \"registrationId\": registrationId, \"seatsLeft\": event.capacity - $count(event.registrations) - 1}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "statusCode",
+        "pt": "msg",
+        "to": "201",
+        "tot": "num"
+      }
+    ]
+  },
+  {
+    "id": "lout",
+    "type": "link out",
+    "z": "tab_signup",
+    "x": 1300,
+    "y": 620,
+    "name": "return",
+    "mode": "return",
+    "links": []
+  },
+  {
+    "id": "ui_base",
+    "type": "ui-base",
+    "name": "A06 Dashboard",
+    "path": "/dashboard",
+    "appIcon": "",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "showPageTitle": true,
+    "navigationStyle": "none",
+    "titleBarStyle": "default"
+  },
+  {
+    "id": "ui_theme",
+    "type": "ui-theme",
+    "name": "Default",
+    "colors": {
+      "surface": "#2457c5",
+      "primary": "#2457c5",
+      "bgPage": "#f4f6f8",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "4px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "ui_page",
+    "type": "ui-page",
+    "name": "Event sign-up",
+    "ui": "ui_base",
+    "path": "/signup",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "ui_theme",
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "ui_group",
+    "type": "ui-group",
+    "name": "Student Event Organizer (low-code)",
+    "page": "ui_page",
+    "width": "6",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  }
+]

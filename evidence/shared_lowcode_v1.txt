@@ -1,0 +1,17 @@
+PASS T01 Register new student for open event EV-01 -> 201 REGISTERED EV-01-002 seatsLeft=1 | state EV-01:1
+PASS T02 Take the LAST seat of EV-01 (capacity 3) -> 201 REGISTERED EV-01-003 seatsLeft=0 | state EV-01:0
+PASS T03 Register for full event EV-02 -> 409 EVENT_FULL seatsLeft=0 | state EV-02:0
+PASS T04 Same e-mail again, different case + spaces -> 409 ALREADY_REGISTERED seatsLeft=2 | state EV-01:2
+PASS T05 Double submit: same request sent twice -> 409 ALREADY_REGISTERED seatsLeft=1 | state EV-01:1
+PASS T06 Existing registrant of FULL event tries again -> 409 ALREADY_REGISTERED seatsLeft=0 | state EV-02:0
+PASS T07 Name of exactly 50 characters (max) -> 201 REGISTERED EV-01-002 seatsLeft=1 | state EV-01:1
+PASS T08 Name of 51 characters (max + 1) -> 400 INVALID_NAME | state EV-01:2
+PASS T09 Malformed e-mail "nurlan@" -> 400 INVALID_EMAIL | state EV-01:2
+PASS T10 Missing eventId field -> 400 INVALID_INPUT | state EV-01:2
+PASS T11 Unknown event EV-99 -> 404 EVENT_NOT_FOUND
+PASS T12 Closed event EV-03 -> 409 EVENT_CLOSED | state EV-03:10
+FAIL T13 Malformed JSON body "{bad" -> 400 non-JSON body (<!DOCTYPE html> <html lang="en"> <head> ...)  !! response is not JSON
+PASS T14 HTML/script in name <img src=x onerror=alert(1)> -> 400 INVALID_NAME | state EV-01:2
+FAIL T15 5 different students register for EV-01 at the same moment (2 seats left) -> 3x201, 2x EVENT_FULL; ids EV-01-002,EV-01-002,EV-01-003 | state EV-01:-1  !! created 3 != 2; full 2 != 3; duplicate registration IDs; state EV-01 seatsLeft=-1 (expected 0)
+
+lowcode: 13/15 passed

@@ -1,7 +1,9 @@
 'use strict';
 // Layer 1: input validation. Pure functions, no state, no I/O.
 
-const NAME_RE = /^\p{L}[\p{L}\p{M} '.-]*$/u; // letters first, then letters, spaces, apostrophe, dot, hyphen
+// Letters = Latin (incl. accented) + Cyrillic (incl. Kazakh). Same class as the low-code flow (JSONata has no \p{L}).
+const LETTER = 'A-Za-z\u00C0-\u024F\u0400-\u04FF';
+const NAME_RE = new RegExp(`^[${LETTER}][${LETTER} '.-]*$`);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EVENT_ID_RE = /^EV-\d{2}$/;
 

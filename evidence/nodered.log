@@ -1,0 +1,33 @@
+29 Nov 16:12:47 - [info] 
+
+Welcome to Node-RED
+===================
+
+29 Nov 16:12:47 - [info] Node-RED version: v4.1.18
+29 Nov 16:12:47 - [info] Node.js  version: v22.23.5
+29 Nov 16:12:47 - [info] Linux 6.18.44-fc-v880 x64 LE
+29 Nov 16:12:47 - [info] Loading palette nodes
+29 Nov 16:12:47 - [info] Settings file  : /home/claude/a06/lowcode/userdir/settings.js
+29 Nov 16:12:47 - [info] Context store  : 'default' [module=memory]
+29 Nov 16:12:47 - [info] User directory : /home/claude/a06/lowcode/userdir
+29 Nov 16:12:47 - [warn] Projects disabled : editorTheme.projects.enabled=false
+29 Nov 16:12:47 - [info] Flows file     : /home/claude/a06/lowcode/userdir/flows.json
+29 Nov 16:12:47 - [warn] Using unencrypted credentials
+29 Nov 16:12:47 - [info] Server now running at http://127.0.0.1:1880/
+29 Nov 16:12:47 - [info] Starting flows
+29 Nov 16:12:47 - [info] [ui-base:A06 Dashboard] Node-RED Dashboard 2.0 (v1.37.0) started at /dashboard
+29 Nov 16:12:47 - [info] [ui-base:A06 Dashboard] Created socket.io server bound to Node-RED port at path /dashboard/socket.io
+29 Nov 16:12:47 - [info] Started flows
+SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+    at JSON.parse (<anonymous>)
+    at parse (/home/claude/nodered/node_modules/body-parser/lib/types/json.js:96:19)
+    at /home/claude/nodered/node_modules/body-parser/lib/read.js:146:18
+    at AsyncResource.runInAsyncScope (node:async_hooks:214:14)
+    at invokeCallback (/home/claude/nodered/node_modules/body-parser/node_modules/raw-body/index.js:238:16)
+    at done (/home/claude/nodered/node_modules/body-parser/node_modules/raw-body/index.js:227:7)
+    at IncomingMessage.onEnd (/home/claude/nodered/node_modules/body-parser/node_modules/raw-body/index.js:287:7)
+    at IncomingMessage.emit (node:events:519:28)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+29 Nov 16:14:05 - [info] Stopping flows
+29 Nov 16:14:05 - [info] Stopped flows
