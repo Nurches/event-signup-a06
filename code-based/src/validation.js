@@ -2,9 +2,12 @@
 // Layer 1: input validation. Pure functions, no state, no I/O.
 
 // Letters = Latin (incl. accented) + Cyrillic (incl. Kazakh). Same class as the low-code flow (JSONata has no \p{L}).
-const LETTER = 'A-Za-z\u00C0-\u024F\u0400-\u04FF';
-const NAME_RE = new RegExp(`^[${LETTER}][${LETTER} '.-]*$`);
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Fix R4: × (U+00D7), ÷ (U+00F7) and Cyrillic signs/combining marks U+0482-U+0489 are excluded.
+const LETTER = 'A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u0400-\u0481\u048A-\u04FF';
+// Starts with a letter; may end only with a letter or a dot (e.g. "Jr.").
+const NAME_RE = new RegExp(`^[${LETTER}](?:[${LETTER} '.-]*[${LETTER}.])?$`);
+// Fix R5: domain = labels of letters/digits/hyphens separated by single dots.
+const EMAIL_RE = /^[^\s@]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 const EVENT_ID_RE = /^EV-\d{2}$/;
 
 const fail = (code, message) => ({ ok: false, code, message });

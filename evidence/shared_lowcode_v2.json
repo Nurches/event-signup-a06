@@ -1,0 +1,144 @@
+{
+  "target": "lowcode",
+  "tag": "v2",
+  "date": "2026-11-29T11:19:34.052Z",
+  "passed": 15,
+  "total": 15,
+  "results": [
+    {
+      "id": "T01",
+      "area": "Normal",
+      "title": "Register new student for open event EV-01",
+      "expected": "201 REGISTERED EV-01-002 seatsLeft=1 | state EV-01:1",
+      "observed": "201 REGISTERED EV-01-002 seatsLeft=1 | state EV-01:1",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T02",
+      "area": "Boundary",
+      "title": "Take the LAST seat of EV-01 (capacity 3)",
+      "expected": "201 REGISTERED EV-01-003 seatsLeft=0 | state EV-01:0",
+      "observed": "201 REGISTERED EV-01-003 seatsLeft=0 | state EV-01:0",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T03",
+      "area": "Boundary",
+      "title": "Register for full event EV-02",
+      "expected": "409 EVENT_FULL | state EV-02:0",
+      "observed": "409 EVENT_FULL seatsLeft=0 | state EV-02:0",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T04",
+      "area": "Repeated op.",
+      "title": "Same e-mail again, different case + spaces",
+      "expected": "409 ALREADY_REGISTERED seatsLeft=2 | state EV-01:2",
+      "observed": "409 ALREADY_REGISTERED seatsLeft=2 | state EV-01:2",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T05",
+      "area": "Repeated op.",
+      "title": "Double submit: same request sent twice",
+      "expected": "409 ALREADY_REGISTERED seatsLeft=1 | state EV-01:1",
+      "observed": "409 ALREADY_REGISTERED seatsLeft=1 | state EV-01:1",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T06",
+      "area": "Rule order",
+      "title": "Existing registrant of FULL event tries again",
+      "expected": "409 ALREADY_REGISTERED | state EV-02:0",
+      "observed": "409 ALREADY_REGISTERED seatsLeft=0 | state EV-02:0",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T07",
+      "area": "Boundary",
+      "title": "Name of exactly 50 characters (max)",
+      "expected": "201 REGISTERED | state EV-01:1",
+      "observed": "201 REGISTERED EV-01-002 seatsLeft=1 | state EV-01:1",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T08",
+      "area": "Invalid input",
+      "title": "Name of 51 characters (max + 1)",
+      "expected": "400 INVALID_NAME | state EV-01:2",
+      "observed": "400 INVALID_NAME | state EV-01:2",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T09",
+      "area": "Invalid input",
+      "title": "Malformed e-mail \"nurlan@\"",
+      "expected": "400 INVALID_EMAIL | state EV-01:2",
+      "observed": "400 INVALID_EMAIL | state EV-01:2",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T10",
+      "area": "Invalid input",
+      "title": "Missing eventId field",
+      "expected": "400 INVALID_INPUT | state EV-01:2",
+      "observed": "400 INVALID_INPUT | state EV-01:2",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T11",
+      "area": "Error feedback",
+      "title": "Unknown event EV-99",
+      "expected": "404 EVENT_NOT_FOUND",
+      "observed": "404 EVENT_NOT_FOUND",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T12",
+      "area": "Error feedback",
+      "title": "Closed event EV-03",
+      "expected": "409 EVENT_CLOSED | state EV-03:10",
+      "observed": "409 EVENT_CLOSED | state EV-03:10",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T13",
+      "area": "Error feedback",
+      "title": "Malformed JSON body \"{bad\"",
+      "expected": "400 INVALID_INPUT",
+      "observed": "400 INVALID_INPUT",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T14",
+      "area": "Security input",
+      "title": "HTML/script in name <img src=x onerror=alert(1)>",
+      "expected": "400 INVALID_NAME | state EV-01:2",
+      "observed": "400 INVALID_NAME | state EV-01:2",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "T15",
+      "area": "Repeated op.",
+      "title": "5 different students register for EV-01 at the same moment (2 seats left)",
+      "expected": "2x201 + 3x EVENT_FULL, unique IDs | state EV-01:0",
+      "observed": "2x201, 3x EVENT_FULL; ids EV-01-002,EV-01-003 | state EV-01:0",
+      "pass": true,
+      "problems": []
+    }
+  ]
+}

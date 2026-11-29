@@ -1,0 +1,10 @@
+FAIL D1 Security headers on UI (CSP, nosniff, anti-framing) — CSP=no, nosniff=no, anti-framing=no
+FAIL D2 Malformed JSON does not leak stack trace or file paths — status 400, leak=true, body starts "<!DOCTYPE html> <html lang="en"> <head> <meta char"
+FAIL D3 Oversized request body (20 KB) rejected — 20 KB body -> status 400
+PASS D4 Script payload not reflected in API response — status 400, reflected=false
+PASS D5 GET /api/events exposes no e-mails/names — contains @ or names: false
+PASS D6 text/plain cross-site form POST is not accepted — status 400 INVALID_INPUT
+FAIL D7 Admin/editor API (/flows) not openly readable — GET /flows -> 200
+PASS D8 GET on POST-only endpoint gives controlled 404/405 — status 404
+
+lowcode: 4/8 DAST checks passed

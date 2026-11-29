@@ -1,7 +1,7 @@
 # Generates lowcode/userdir/flows.json (Node-RED flow). Kept for reproducibility.
 import json, sys
 TAB="tab_signup"
-L="[A-Za-zÀ-ɏЀ-ӿ]"
+L="[A-Za-zÀ-ÖØ-öø-ɏЀ-ҁҊ-ӿ]"  # same class as code-based after fix R4
 nodes=[]
 def n(id,type,x,y,wires=None,**kw):
     d={"id":id,"type":type,"z":TAB,"x":x,"y":y}
@@ -65,34 +65,40 @@ NORM='''(
 )'''
 n("chg_norm","change",320,460,[["sw_valid"]],name="Normalize input (trim, case)",rules=[setrule("input",NORM)])
 NAME_RE="/^%s[%s '.-]*$/"%(L,L[1:-1].join("") if False else L, ) if False else None
-name_re="/^"+L+"["+L[1:-1]+" '.-]*$/"
+name_re="/^"+L+"(?:["+L[1:-1]+" '.-]*["+L[1:-1]+".])?$/"
 n("sw_valid","switch",540,460,[["f_input"],["f_evid"],["f_name"],["f_email"],["chg_lookup"]],name="Validate input",
   property="input",propertyType="msg",checkall="false",outputs=5,repair=False,
   rules=[{"t":"jsonata_exp","v":"$not(input.valid)","vt":"jsonata"},
          {"t":"jsonata_exp","v":"$not($contains(input.eventId, /^EV-[0-9]{2}$/))","vt":"jsonata"},
          {"t":"jsonata_exp","v":"$length(input.name) < 2 or $length(input.name) > 50 or $not($contains(input.name, %s))"%name_re,"vt":"jsonata"},
-         {"t":"jsonata_exp","v":"$length(input.email) > 100 or $not($contains(input.email, /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/))","vt":"jsonata"},
+         {"t":"jsonata_exp","v":"$length(input.email) > 100 or $not($contains(input.email, /^[^\\s@]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$/))","vt":"jsonata"},
          {"t":"else"}])
 fail_node("f_input",400,"INVALID_INPUT",400,'"Fields eventId, name and email are required and must be text."')
 fail_node("f_evid",440,"INVALID_INPUT",400,'"Event ID must look like EV-01."')
 fail_node("f_name",480,"INVALID_NAME",400,'"Name must be 2-50 characters and contain only letters, spaces, hyphens, apostrophes or dots."')
 fail_node("f_email",520,"INVALID_EMAIL",400,'"Please enter a valid e-mail address, for example name@example.edu."')
-n("chg_lookup","change",560,600,[["sw_rules"]],name="Look up event",rules=[setrule("event",'$globalContext("events")[id = $$.input.eventId]')])
-n("sw_rules","switch",780,600,[["f_nf"],["f_closed"],["f_dup"],["f_full"],["chg_save"]],name="Business rules",
-  property="event",propertyType="msg",checkall="false",outputs=5,repair=False,
-  rules=[{"t":"jsonata_exp","v":"$not($exists(event))","vt":"jsonata"},
-         {"t":"jsonata_exp","v":'event.status != "open"',"vt":"jsonata"},
-         {"t":"jsonata_exp","v":"input.email in event.registrations.email","vt":"jsonata"},
-         {"t":"jsonata_exp","v":"$count(event.registrations) >= event.capacity","vt":"jsonata"},
-         {"t":"else"}])
+DECIDE='''(
+  $e := event;
+  $not($exists($e)) ? "EVENT_NOT_FOUND" :
+  $e.status != "open" ? "EVENT_CLOSED" :
+  (input.email in $e.registrations.email) ? "ALREADY_REGISTERED" :
+  $count($e.registrations) >= $e.capacity ? "EVENT_FULL" : "REGISTERED"
+)'''
+SAVE='outcome = "REGISTERED" ? ($globalContext("events") ~> | $[id = $$.input.eventId] | {"registrations": $append(registrations, {"id": $$.registrationId, "name": $$.input.name, "email": $$.input.email})} |) : $globalContext("events")'
+# Fix LC-1 (race): read, decide and write happen in ONE change node, so no other message can run between check and save.
+n("chg_lookup","change",560,600,[["sw_rules"]],name="Decide + save atomically",rules=[
+  setrule("event",'$globalContext("events")[id = $$.input.eventId]'),
+  setrule("outcome",DECIDE),
+  setrule("registrationId",'outcome = "REGISTERED" ? input.eventId & "-" & $pad($string($count(event.registrations) + 1), -3, "0") : ""'),
+  {"t":"set","p":"events","pt":"global","to":SAVE,"tot":"jsonata"}])
+n("sw_rules","switch",780,600,[["f_nf"],["f_closed"],["f_dup"],["f_full"],["chg_save"]],name="Route by outcome",
+  property="outcome",propertyType="msg",checkall="false",outputs=5,repair=False,
+  rules=[{"t":"eq","v":c,"vt":"str"} for c in ["EVENT_NOT_FOUND","EVENT_CLOSED","ALREADY_REGISTERED","EVENT_FULL","REGISTERED"]])
 fail_node("f_nf",580,"EVENT_NOT_FOUND",404,'"Event " & input.eventId & " does not exist."')
 fail_node("f_closed",620,"EVENT_CLOSED",409,'"Registration for this event is closed."')
 fail_node("f_dup",660,"ALREADY_REGISTERED",409,'"This e-mail is already registered for this event."',', "seatsLeft": event.capacity - $count(event.registrations)')
 fail_node("f_full",700,"EVENT_FULL",409,'"Sorry, this event is full."',', "seatsLeft": 0')
-SAVE='$globalContext("events") ~> | $[id = $$.input.eventId] | {"registrations": $append(registrations, {"id": $$.registrationId, "name": $$.input.name, "email": $$.input.email})} |'
-n("chg_save","change",1050,760,[["lout"]],name="Save registration",rules=[
-  setrule("registrationId",'input.eventId & "-" & $pad($string($count(event.registrations) + 1), -3, "0")'),
-  setrule("events",SAVE,"jsonata","global") if False else {"t":"set","p":"events","pt":"global","to":SAVE,"tot":"jsonata"},
+n("chg_save","change",1050,760,[["lout"]],name="Success response",rules=[
   setrule("payload",'{"ok": true, "code": "REGISTERED", "message": "Registered for " & event.title & ".", "registrationId": registrationId, "seatsLeft": event.capacity - $count(event.registrations) - 1}'),
   setrule("statusCode","201","num")])
 n("lout","link out",1300,620,None,name="return",mode="return",links=[])

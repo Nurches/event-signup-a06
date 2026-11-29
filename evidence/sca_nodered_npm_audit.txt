@@ -1,0 +1,40 @@
+
+minimatch  7.0.0 - 11.0.0
+Severity: moderate
+minimatch has potential denial of service via globparts amplification - https://github.com/advisories/GHSA-g3hv-75wg-m249
+fix available via `npm audit fix --force`
+Will install node-red@5.0.10, which is a breaking change
+node_modules/npm/node_modules/minimatch
+  @tufjs/models  1.0.1 - 5.0.2
+  Depends on vulnerable versions of minimatch
+  node_modules/npm/node_modules/tuf-js/node_modules/@tufjs/models
+  ignore-walk  6.0.2 - 9.0.0
+  Depends on vulnerable versions of minimatch
+  node_modules/npm/node_modules/ignore-walk
+    npm-packlist  8.0.1 - 10.0.4
+    Depends on vulnerable versions of ignore-walk
+    node_modules/npm/node_modules/npm-packlist
+
+
+picomatch  4.0.0 - 4.0.3
+Severity: high
+Picomatch: Method Injection in POSIX Character Classes causes incorrect Glob Matching - https://github.com/advisories/GHSA-3v7f-55p6-f55p
+Picomatch has a ReDoS vulnerability via extglob quantifiers - https://github.com/advisories/GHSA-c2c7-rcm5-vvqj
+fix available via `npm audit fix`
+node_modules/npm/node_modules/picomatch
+
+postcss-selector-parser  7.0.0 - 7.1.5
+Severity: moderate
+postcss-selector-parser allows denial of service through uncontrolled AST recursion - https://github.com/advisories/GHSA-w9m9-85wc-3x92
+PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion - https://github.com/advisories/GHSA-rj75-hqrm-r3gf
+fix available via `npm audit fix`
+node_modules/npm/node_modules/postcss-selector-parser
+
+
+43 vulnerabilities (27 moderate, 16 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force

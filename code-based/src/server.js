@@ -19,34 +19,54 @@ const STATIC = {
 };
 
 const SECURITY_HEADERS = {
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
 };
 
-function send(res, status, body, type = 'application/json; charset=utf-8') {
-  res.writeHead(status, { 'Content-Type': type, ...SECURITY_HEADERS });
-  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
+function send(res, status, body, type = 'application/json; charset=utf-8', extraHeaders = {}) {
+  if (res.headersSent) return res.destroy(); // R8 guard: never write headers twice
+  const isJson = type.startsWith('application/json');
+  res.writeHead(status, { 'Content-Type': type, ...SECURITY_HEADERS, ...(isJson ? { 'Cache-Control': 'no-store' } : {}), ...extraHeaders });
+  res.end(isJson ? JSON.stringify(body) : body);
 }
 
+// Fix R1: oversize -> real 413 (stop reading, answer, then close); aborted/errored body -> settles instead of hanging.
+// Fix R2: only application/json is accepted (blocks cross-site "simple" text/plain form posts).
 function readJsonBody(req) {
+  const type = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  if (type !== 'application/json') {
+    return Promise.resolve({ error: [415, 'UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json.'] });
+  }
+  if (Number(req.headers['content-length']) > MAX_BODY_BYTES) {
+    return Promise.resolve({ error: [413, 'PAYLOAD_TOO_LARGE', 'Request body is too large.'], close: true });
+  }
   return new Promise((resolve) => {
     let size = 0;
+    let settled = false;
     const chunks = [];
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
     req.on('data', (chunk) => {
+      if (settled) return;
       size += chunk.length;
       if (size > MAX_BODY_BYTES) {
-        resolve({ error: [413, 'PAYLOAD_TOO_LARGE', 'Request body is too large.'] });
-        req.destroy();
+        req.pause();
+        finish({ error: [413, 'PAYLOAD_TOO_LARGE', 'Request body is too large.'], close: true });
         return;
       }
       chunks.push(chunk);
     });
+    req.on('aborted', () => finish({ aborted: true }));
+    req.on('error', () => finish({ aborted: true }));
     req.on('end', () => {
       try {
-        resolve({ value: JSON.parse(Buffer.concat(chunks).toString('utf8')) });
+        finish({ value: JSON.parse(Buffer.concat(chunks).toString('utf8')) });
       } catch {
-        resolve({ error: [400, 'INVALID_INPUT', 'Request body must be valid JSON.'] });
+        finish({ error: [400, 'INVALID_INPUT', 'Request body must be valid JSON.'] });
       }
     });
   });
@@ -63,9 +83,12 @@ function createServer(store = createStore()) {
 
       if (req.method === 'POST' && url.pathname === '/api/register') {
         const body = await readJsonBody(req);
+        if (body.aborted) return res.destroy();
         if (body.error) {
           const [status, code, message] = body.error;
-          return send(res, status, { ok: false, code, message });
+          send(res, status, { ok: false, code, message }, undefined, body.close ? { Connection: 'close' } : {});
+          if (body.close) res.on('finish', () => req.destroy());
+          return;
         }
         const checked = validateRegistration(body.value);
         if (!checked.ok) {
@@ -73,6 +96,12 @@ function createServer(store = createStore()) {
         }
         const outcome = register(store, checked.value);
         return send(res, outcome.status, outcome.body);
+      }
+
+      // Fix R7: known API path with the wrong method -> 405 + Allow header
+      const allowed = { '/api/events': 'GET', '/api/register': 'POST' }[url.pathname];
+      if (allowed) {
+        return send(res, 405, { ok: false, code: 'METHOD_NOT_ALLOWED', message: `Use ${allowed}.` }, undefined, { Allow: allowed });
       }
 
       if (req.method === 'GET' && STATIC[url.pathname]) {
@@ -89,7 +118,10 @@ function createServer(store = createStore()) {
 }
 
 if (require.main === module) {
-  createServer().listen(PORT, HOST, () => {
+  const server = createServer();
+  server.requestTimeout = 10_000; // R8: slow clients cannot hold sockets for minutes
+  server.headersTimeout = 10_000;
+  server.listen(PORT, HOST, () => {
     console.log(`Event sign-up (code-based) running at http://${HOST}:${PORT}`);
   });
 }

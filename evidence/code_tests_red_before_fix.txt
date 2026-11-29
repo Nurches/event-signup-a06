@@ -1,0 +1,8 @@
+not ok 1 - R1: oversized body gets a real 413 JSON answer (not a reset connection)
+not ok 3 - R2: text/plain body (cross-site simple request) is rejected with 415 and changes nothing
+not ok 4 - R7: API responses are not cacheable; wrong method gives 405
+not ok 15 - R4: symbols inside the letter ranges and trailing punctuation are rejected
+not ok 16 - R5: e-mail with empty domain label is rejected; boundary 100/101 characters
+# tests 16
+# pass 11
+# fail 5

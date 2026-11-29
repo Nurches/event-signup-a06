@@ -1,0 +1,3 @@
+Agentic code review — reviewer: Claude (Opus 5.5) sub-agent of type "Explore" (read-only tool set: no Edit/Write tools), 2026-11-29.
+Prompt summary: review code-based/ for correctness, security, maintainability, testing and failure handling; do NOT modify files; 6-10 findings with location, verification method, fix, confidence.
+Result: 10 candidate findings R1-R10 (full text in report appendix).

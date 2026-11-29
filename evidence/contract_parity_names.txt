@@ -1,0 +1,10 @@
+port 3000 A×B               -> INVALID_NAME
+port 3000 A҉҉҉            -> INVALID_NAME
+port 3000 A.-.-              -> INVALID_NAME
+port 3000 O'Neil-Smith Jr.   -> EVENT_CLOSED
+port 3000 Әлия Қасым -> EVENT_CLOSED
+port 1880 A×B               -> INVALID_NAME
+port 1880 A҉҉҉            -> INVALID_NAME
+port 1880 A.-.-              -> INVALID_NAME
+port 1880 O'Neil-Smith Jr.   -> EVENT_CLOSED
+port 1880 Әлия Қасым -> EVENT_CLOSED

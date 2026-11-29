@@ -1,0 +1,6 @@
+
+code-based/src/server.js
+  80:31  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+✖ 1 problem (0 errors, 1 warning)
+

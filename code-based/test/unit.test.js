@@ -66,3 +66,17 @@ test('publicEvents never exposes e-mails or names', () => {
   assert.equal(text.includes('@'), false);
   assert.equal(text.includes('Aigerim'), false);
 });
+
+test('R4: symbols inside the letter ranges and trailing punctuation are rejected', () => {
+  for (const n of ['A×B', 'A÷B', 'A҉҉҉', 'A.-.-', 'Al-']) {
+    assert.equal(validateRegistration({ eventId: 'EV-01', name: n, email: 'a@example.edu' }).code, 'INVALID_NAME', n);
+  }
+  assert.equal(validateRegistration({ eventId: 'EV-01', name: "O'Neil-Smith Jr.", email: 'a@example.edu' }).ok, true);
+});
+
+test('R5: e-mail with empty domain label is rejected; boundary 100/101 characters', () => {
+  assert.equal(validateRegistration({ eventId: 'EV-01', name: 'Al', email: 'a@b..c' }).code, 'INVALID_EMAIL');
+  const local = (n) => 'a'.repeat(n - '@example.edu'.length) + '@example.edu';
+  assert.equal(validateRegistration({ eventId: 'EV-01', name: 'Al', email: local(100) }).ok, true);
+  assert.equal(validateRegistration({ eventId: 'EV-01', name: 'Al', email: local(101) }).code, 'INVALID_EMAIL');
+});

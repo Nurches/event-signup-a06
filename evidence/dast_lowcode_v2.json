@@ -1,0 +1,50 @@
+[
+  {
+    "id": "D1",
+    "name": "Security headers on UI (CSP, nosniff, anti-framing)",
+    "pass": false,
+    "detail": "CSP=no, nosniff=no, anti-framing=no"
+  },
+  {
+    "id": "D2",
+    "name": "Malformed JSON does not leak stack trace or file paths",
+    "pass": true,
+    "detail": "status 400, leak=false, body starts \"{\"ok\":false,\"code\":\"INVALID_INPUT\",\"message\":\"Requ\""
+  },
+  {
+    "id": "D3",
+    "name": "Oversized request body (20 KB) rejected",
+    "pass": true,
+    "detail": "20 KB body -> status 413"
+  },
+  {
+    "id": "D4",
+    "name": "Script payload not reflected in API response",
+    "pass": true,
+    "detail": "status 400, reflected=false"
+  },
+  {
+    "id": "D5",
+    "name": "GET /api/events exposes no e-mails/names",
+    "pass": true,
+    "detail": "contains @ or names: false"
+  },
+  {
+    "id": "D6",
+    "name": "text/plain cross-site form POST is not accepted",
+    "pass": true,
+    "detail": "status 415 UNSUPPORTED_MEDIA_TYPE"
+  },
+  {
+    "id": "D7",
+    "name": "Admin/editor API (/flows) not openly readable",
+    "pass": true,
+    "detail": "GET /flows -> 404"
+  },
+  {
+    "id": "D8",
+    "name": "GET on POST-only endpoint gives controlled 404/405",
+    "pass": true,
+    "detail": "status 404"
+  }
+]

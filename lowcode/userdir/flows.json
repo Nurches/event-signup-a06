@@ -391,12 +391,12 @@
       },
       {
         "t": "jsonata_exp",
-        "v": "$length(input.name) < 2 or $length(input.name) > 50 or $not($contains(input.name, /^[A-Za-zÀ-ɏЀ-ӿ][A-Za-zÀ-ɏЀ-ӿ '.-]*$/))",
+        "v": "$length(input.name) < 2 or $length(input.name) > 50 or $not($contains(input.name, /^[A-Za-zÀ-ÖØ-öø-ɏЀ-ҁҊ-ӿ](?:[A-Za-zÀ-ÖØ-öø-ɏЀ-ҁҊ-ӿ '.-]*[A-Za-zÀ-ÖØ-öø-ɏЀ-ҁҊ-ӿ.])?$/))",
         "vt": "jsonata"
       },
       {
         "t": "jsonata_exp",
-        "v": "$length(input.email) > 100 or $not($contains(input.email, /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/))",
+        "v": "$length(input.email) > 100 or $not($contains(input.email, /^[^\\s@]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$/))",
         "vt": "jsonata"
       },
       {
@@ -531,13 +531,34 @@
         "sw_rules"
       ]
     ],
-    "name": "Look up event",
+    "name": "Decide + save atomically",
     "rules": [
       {
         "t": "set",
         "p": "event",
         "pt": "msg",
         "to": "$globalContext(\"events\")[id = $$.input.eventId]",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "outcome",
+        "pt": "msg",
+        "to": "(\n  $e := event;\n  $not($exists($e)) ? \"EVENT_NOT_FOUND\" :\n  $e.status != \"open\" ? \"EVENT_CLOSED\" :\n  (input.email in $e.registrations.email) ? \"ALREADY_REGISTERED\" :\n  $count($e.registrations) >= $e.capacity ? \"EVENT_FULL\" : \"REGISTERED\"\n)",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "registrationId",
+        "pt": "msg",
+        "to": "outcome = \"REGISTERED\" ? input.eventId & \"-\" & $pad($string($count(event.registrations) + 1), -3, \"0\") : \"\"",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "events",
+        "pt": "global",
+        "to": "outcome = \"REGISTERED\" ? ($globalContext(\"events\") ~> | $[id = $$.input.eventId] | {\"registrations\": $append(registrations, {\"id\": $$.registrationId, \"name\": $$.input.name, \"email\": $$.input.email})} |) : $globalContext(\"events\")",
         "tot": "jsonata"
       }
     ]
@@ -565,35 +586,37 @@
         "chg_save"
       ]
     ],
-    "name": "Business rules",
-    "property": "event",
+    "name": "Route by outcome",
+    "property": "outcome",
     "propertyType": "msg",
     "checkall": "false",
     "outputs": 5,
     "repair": false,
     "rules": [
       {
-        "t": "jsonata_exp",
-        "v": "$not($exists(event))",
-        "vt": "jsonata"
+        "t": "eq",
+        "v": "EVENT_NOT_FOUND",
+        "vt": "str"
       },
       {
-        "t": "jsonata_exp",
-        "v": "event.status != \"open\"",
-        "vt": "jsonata"
+        "t": "eq",
+        "v": "EVENT_CLOSED",
+        "vt": "str"
       },
       {
-        "t": "jsonata_exp",
-        "v": "input.email in event.registrations.email",
-        "vt": "jsonata"
+        "t": "eq",
+        "v": "ALREADY_REGISTERED",
+        "vt": "str"
       },
       {
-        "t": "jsonata_exp",
-        "v": "$count(event.registrations) >= event.capacity",
-        "vt": "jsonata"
+        "t": "eq",
+        "v": "EVENT_FULL",
+        "vt": "str"
       },
       {
-        "t": "else"
+        "t": "eq",
+        "v": "REGISTERED",
+        "vt": "str"
       }
     ]
   },
@@ -724,22 +747,8 @@
         "lout"
       ]
     ],
-    "name": "Save registration",
+    "name": "Success response",
     "rules": [
-      {
-        "t": "set",
-        "p": "registrationId",
-        "pt": "msg",
-        "to": "input.eventId & \"-\" & $pad($string($count(event.registrations) + 1), -3, \"0\")",
-        "tot": "jsonata"
-      },
-      {
-        "t": "set",
-        "p": "events",
-        "pt": "global",
-        "to": "$globalContext(\"events\") ~> | $[id = $$.input.eventId] | {\"registrations\": $append(registrations, {\"id\": $$.registrationId, \"name\": $$.input.name, \"email\": $$.input.email})} |",
-        "tot": "jsonata"
-      },
       {
         "t": "set",
         "p": "payload",

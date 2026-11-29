@@ -1,0 +1,2 @@
+low-code v1 (separate lookup/switch/save nodes): 10 trials -> correct 0, overbooked 10, duplicate IDs 10
+low-code v2 (atomic decide+save node): 10 trials -> correct 10, overbooked 0, duplicate IDs 0
