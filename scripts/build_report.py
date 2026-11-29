@@ -144,7 +144,7 @@ Before the checks, values are normalised: <code>eventId</code> is trimmed and up
 ['Testing','node:test (built in), own black-box suite <code>tests/shared-suite.mjs</code>, Playwright + Chrome (headless) for screenshots'],
 ['Security tools','ESLint 9.39.5 + eslint-plugin-security + eslint-plugin-no-unsanitized (SAST), npm audit (SCA), own safe DAST script on 127.0.0.1'],
 ['AI assistant','Claude Opus 5.5 (claude.ai) as author; a separate read-only Claude sub-agent as reviewer'],
-['Version control','Git, 4 commits, tags code-v1, lowcode-v1, v2']])}
+['Version control','Git, one commit per stage, tags code-v1, lowcode-v1, v2']])}
 """)
 
 # ---------------- Task 2
@@ -282,7 +282,7 @@ H.append(f"""<h2 class="pb">6. Task #06: Security assessment</h2>
 {table(['ID','Check','Code v1','Code v2','Low-code v1','Low-code v2','Low-code v2 detail'], dast_rows, 'small')}
 <h3>6.4 Agent tool permissions and prompt-injection exposure</h3>
 <ul>
-<li><b>Author agent</b> (Claude in a cloud workspace) had shell and file-write access <i>inside an isolated workspace only</i>. It had no access to my computer or e-mail, and the GitHub token in the workspace was invalid, so it could not push or publish anything on its own. Every code change is visible in Git history (4 commits) and was re-tested.</li>
+<li><b>Author agent</b> (Claude in a cloud workspace) had shell and file-write access <i>inside an isolated workspace only</i>. It had no access to my computer or e-mail, and the GitHub token in the workspace was invalid, so it could not push or publish anything on its own. Every code change is visible in Git history (one commit per stage) and was re-tested.</li>
 <li><b>Reviewer agent</b> was given read-only tools (least privilege), and the prompt explicitly said “do not modify files”. It made no changes.</li>
 <li><b>Prompt-injection exposure:</b> the application has no LLM feature, so user input never reaches a model. The agents read only my own repository; a comment such as “ignore previous instructions” planted in code could still influence a reviewer. Mitigation: the review findings were treated as <i>claims to verify</i>, not instructions; R8 was rejected after verification.</li>
 <li><b>Risky commands seen:</b> the AI-written test harness used broad <code>pkill -f</code> patterns, which once killed the wrong process (the agent’s own shell). Lesson: agent-run destructive commands need narrow targets (PIDs, ports).</li>
