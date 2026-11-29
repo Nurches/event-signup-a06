@@ -1,0 +1,13 @@
+{
+  "name": "event-signup-code-based",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Assignment #06 - Student Event Organizer: event sign-up feature (code-based implementation)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

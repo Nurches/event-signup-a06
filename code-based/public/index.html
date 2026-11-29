@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Event Organizer — Sign-up (code-based)</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>Student Event Organizer</h1>
+    <p class="sub">Event sign-up · code-based version · fictional data only</p>
+
+    <form id="signup" novalidate>
+      <label for="eventId">Event</label>
+      <select id="eventId" name="eventId" required></select>
+
+      <label for="name">Full name</label>
+      <input id="name" name="name" type="text" maxlength="60" autocomplete="off" required>
+
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" maxlength="120" autocomplete="off" required>
+
+      <button type="submit" id="submit">Register</button>
+    </form>
+
+    <div id="result" role="status" aria-live="polite" hidden></div>
+
+    <h2>Events</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Seats left</th></tr></thead>
+      <tbody id="events"></tbody>
+    </table>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

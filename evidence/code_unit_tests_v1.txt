@@ -1,0 +1,12 @@
+ok 1 - validation: trims and lowercases e-mail, normalises event id
+ok 2 - validation: name length boundaries 2 and 50 accepted, 1 and 51 rejected
+ok 3 - validation: Cyrillic and Kazakh letters are accepted in names
+ok 4 - validation: markup and missing fields are rejected
+ok 5 - register: success decrements seats and returns sequential id
+ok 6 - register: duplicate is reported before capacity
+ok 7 - register: full, closed and unknown events do not change state
+ok 8 - register: capacity is never exceeded
+ok 9 - publicEvents never exposes e-mails or names
+# tests 9
+# pass 9
+# fail 0
